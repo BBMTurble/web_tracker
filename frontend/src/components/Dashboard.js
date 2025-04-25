@@ -164,8 +164,10 @@ function Dashboard() {
                     />
                   </td>
                   <td>{ticket.id}</td>
+                  <td style={{ cursor: "pointer", color: "blue" }} onClick={() => navigate(`/ticket/${ticket.id}`)}>
+  {ticket.description}
+</td>
                   <td>{ticket.client}</td>
-                  <td>{ticket.description}</td>
                   <td>{ticket.priority}</td>
                   <td>{ticket.status}</td>
                   <td>{ticket.created_at}</td>

@@ -30,6 +30,7 @@ import Login from "./components/Login";
 import Register from "./components/Register";
 import Dashboard from "./components/Dashboard";
 import CreateTicket from "./components/CreateTicket";
+import ViewTicket from "./components/ViewTicket";
 
 function App() {
   return (
@@ -39,6 +40,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/create" element={<CreateTicket />} />
+        <Route path="/ticket/:id" element={<ViewTicket />} />
       </Routes>
     </Router>
   );

@@ -49,3 +49,21 @@ def delete_ticket(ticket_id):
     db.session.delete(ticket)
     db.session.commit()
     return {"message": "Заявка удалена"}, 200
+
+@bp.route('/<int:ticket_id>', methods=['GET'])
+@jwt_required()
+def get_ticket(ticket_id):
+    ticket = Ticket.query.get(ticket_id)
+    if not ticket:
+        return {"error": "Заявка не найдена"}, 404
+
+    return {
+        "id": ticket.id,
+        "client": ticket.client,
+        "description": ticket.description,
+        "priority": ticket.priority,
+        "status": ticket.status,
+        "created_at": ticket.created_at.strftime('%Y-%m-%d %H:%M'),
+        "created_by": ticket.user.username if ticket.user else None
+    }, 200
+

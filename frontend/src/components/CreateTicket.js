@@ -13,6 +13,10 @@ function CreateTicket() {
   const [status, setStatus] = useState("В обработке");
   const [date, setDate] = useState("");
 
+  const [rawFile, setRawFile] = useState(null); // вложение необработанной заявки
+  const [formalFile, setFormalFile] = useState(null); // формализованная заявка Excel
+
+
   useEffect(() => {
     const now = new Date();
     setDate(now.toLocaleDateString("ru-RU"));
@@ -21,24 +25,34 @@ function CreateTicket() {
   const handleCreate = async (redirectAfter = false) => {
     try {
       const fullDescription = `${equipment} | WIN: ${win} | ${description}`;
-      await API.post("/tickets", {
-        client,
-        description: fullDescription,
-        priority,
-        status
+      const formData = new FormData();
+      formData.append("client", client);
+      formData.append("description", fullDescription);
+      formData.append("priority", priority);
+      formData.append("status", status);
+
+      if (rawFile) formData.append("raw_file", rawFile);
+      if (formalFile) formData.append("formal_file", formalFile);
+
+      await API.post("/tickets", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
       });
+
       alert("Заявка создана");
-  
+
       if (redirectAfter) {
         navigate("/dashboard");
       } else {
-        // Очистить форму для создания новой заявки
         setClient("");
         setEquipment("");
         setWin("");
         setDescription("");
         setPriority("средний");
         setStatus("В обработке");
+        setRawFile(null);
+        setFormalFile(null);
         const now = new Date();
         setDate(now.toLocaleDateString("ru-RU"));
       }
@@ -47,6 +61,7 @@ function CreateTicket() {
       alert("Ошибка при создании заявки");
     }
   };
+  
   
 
   const handleSubmit = async (e) => {
@@ -60,7 +75,7 @@ function CreateTicket() {
         status
       });
       alert("Заявка создана");
-      navigate("/dashboard");
+      navigate("/dashboard");   
     } catch (err) {
       console.error(err);
       alert("Ошибка при создании");
@@ -130,7 +145,25 @@ function CreateTicket() {
             <option value="Выдан">Выдан</option>
           </select>
         </div>
-        {/* Вложение добавим позже */}
+        <div style={{ marginTop: "1rem" }}>
+          <label>Вложение необработанной заявки:</label>
+          <input
+            type="file"
+            accept="image/*,application/pdf"
+            onChange={(e) => setRawFile(e.target.files[0])}
+          />
+        </div>
+
+        <div style={{ marginTop: "1rem" }}>
+          <label>Формализованная заявка (Excel .xlsx):</label>
+          <input
+            type="file"
+            accept=".xlsx"
+            onChange={(e) => setFormalFile(e.target.files[0])}
+            required
+          />
+        </div>
+
         <div style={{ marginTop: "1rem" }}>
           <button type="button" onClick={() => handleCreate(false)}>
             Создать

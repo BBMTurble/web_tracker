@@ -15,6 +15,7 @@ function CreateTicket() {
 
   const [rawFile, setRawFile] = useState(null); // вложение необработанной заявки
   const [formalFile, setFormalFile] = useState(null); // формализованная заявка Excel
+  const [fileInputKey, setFileInputKey] = useState(Date.now());
 
 
   useEffect(() => {
@@ -54,7 +55,8 @@ function CreateTicket() {
         setRawFile(null);
         setFormalFile(null);
         const now = new Date();
-        setDate(now.toLocaleDateString("ru-RU"));
+        setDate(now.toLocaleDateString("ru-RU"))
+        setFileInputKey(Date.now());
       }
     } catch (err) {
       console.error(err);
@@ -148,6 +150,7 @@ function CreateTicket() {
         <div style={{ marginTop: "1rem" }}>
           <label>Вложение необработанной заявки:</label>
           <input
+            key={fileInputKey + "raw"}
             type="file"
             accept="image/*,application/pdf"
             onChange={(e) => setRawFile(e.target.files[0])}
@@ -157,10 +160,10 @@ function CreateTicket() {
         <div style={{ marginTop: "1rem" }}>
           <label>Формализованная заявка (Excel .xlsx):</label>
           <input
+            key={fileInputKey + "formal"}
             type="file"
             accept=".xlsx"
             onChange={(e) => setFormalFile(e.target.files[0])}
-            required
           />
         </div>
 

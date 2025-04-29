@@ -39,16 +39,51 @@ function ViewTicket() {
   return (
     <Layout>
       <h2>Просмотр заявки №{ticket.id}</h2>
-      <p><strong>Клиент:</strong> {ticket.client}</p>
-      <p><strong>Описание:</strong> {ticket.description}</p>
-      <p><strong>Приоритет:</strong> {ticket.priority}</p>
-      <p><strong>Статус:</strong> {ticket.status}</p>
-      <p><strong>Дата создания:</strong> {ticket.created_at}</p>
-      <p><strong>Создано пользователем:</strong> {ticket.created_by}</p>
+      <p>
+        <strong>Клиент:</strong> {ticket.client}
+      </p>
+      <p>
+        <strong>Описание:</strong> {ticket.description}
+      </p>
+      <p>
+        <strong>Приоритет:</strong> {ticket.priority}
+      </p>
+      <p>
+        <strong>Статус:</strong> {ticket.status}
+      </p>
+      <p>
+        <strong>Дата создания:</strong> {ticket.created_at}
+      </p>
+      <p>
+        <strong>Создано пользователем:</strong> {ticket.created_by}
+      </p>
+      {ticket.raw_file_path && (
+        <div style={{ marginTop: "1rem" }}>
+          <h4>Необработанная заявка:</h4>
+          <iframe
+            src={`http://localhost:5000/${ticket.raw_file_path}`}
+            width="600"
+            height="400"
+            title="Raw File Preview"
+          ></iframe>
+        </div>
+      )}
+
+      {ticket.formal_file_path && (
+        <div style={{ marginTop: "1rem" }}>
+          <h4>Формализованная заявка:</h4>
+          <a href={`http://localhost:5000/${ticket.formal_file_path}`} download>
+            Скачать формализованную заявку
+          </a>
+        </div>
+      )}
 
       <div style={{ marginTop: "2rem" }}>
         <button onClick={() => navigate("/dashboard")}>Назад</button>
-        <button onClick={handleDelete} style={{ marginLeft: "1rem", color: "red" }}>
+        <button
+          onClick={handleDelete}
+          style={{ marginLeft: "1rem", color: "red" }}
+        >
           Удалить заявку
         </button>
       </div>

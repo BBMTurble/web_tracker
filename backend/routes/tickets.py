@@ -22,7 +22,9 @@ def get_tickets():
             'priority': t.priority,
             'status': t.status,
             'created_at': t.created_at.strftime('%Y-%m-%d %H:%M'),
-            'created_by': t.user.username if t.user else None
+            'created_by': t.user.username if t.user else None,
+            'raw_file_path': t.raw_file_path,
+            'formal_file_path': t.formal_file_path
         })
     return jsonify(result)
 
@@ -34,31 +36,34 @@ def create_ticket():
     priority = request.form.get('priority')
     status = request.form.get('status')
 
-    # Если тебе нужно получить загруженные файлы:
-    raw_file = request.files.get('raw_file')      # вложение необработанной заявки
-    formal_file = request.files.get('formal_file') # формализованная заявка Excel
-
-    if raw_file:
-        raw_path = os.path.join(UPLOAD_FOLDER, raw_file.filename)
-        raw_file.save(raw_path)
-
-    if formal_file:
-        formal_path = os.path.join(UPLOAD_FOLDER, formal_file.filename)
-        formal_file.save(formal_path)
-
-    # Пока что файлы мы не сохраняем на диск (сделаем позже)
-
-    if not client or not description:
-        return {"error": "Данные заявки неполные"}, 400
+    raw_file = request.files.get('raw_file')
+    formal_file = request.files.get('formal_file')
 
     user_id = int(get_jwt_identity())
+
+    raw_path = None
+    formal_path = None
+
+    if raw_file:
+        raw_filename = f"raw_{raw_file.filename}"
+        raw_full_path = os.path.join(UPLOAD_FOLDER, raw_filename)
+        raw_file.save(raw_full_path)
+        raw_path = raw_full_path
+
+    if formal_file:
+        formal_filename = f"formal_{formal_file.filename}"
+        formal_full_path = os.path.join(UPLOAD_FOLDER, formal_filename)
+        formal_file.save(formal_full_path)
+        formal_path = formal_full_path
 
     new_ticket = Ticket(
         client=client,
         description=description,
         priority=priority,
         status=status,
-        user_id=user_id
+        user_id=user_id,
+        raw_file_path=raw_path,
+        formal_file_path=formal_path
     )
 
     db.session.add(new_ticket)
@@ -90,6 +95,8 @@ def get_ticket(ticket_id):
         "priority": ticket.priority,
         "status": ticket.status,
         "created_at": ticket.created_at.strftime('%Y-%m-%d %H:%M'),
-        "created_by": ticket.user.username if ticket.user else None
+        "created_by": ticket.user.username if ticket.user else None,
+        "raw_file_path": ticket.raw_file_path,
+        "formal_file_path": ticket.formal_file_path
     }, 200
 

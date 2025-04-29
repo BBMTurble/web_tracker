@@ -23,5 +23,7 @@ class Ticket(db.Model):
     status = db.Column(db.String(20), default='В обработке')    # например: "новая", "в работе", "выполнена"
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'))  # создатель заявки
+    raw_file_path = db.Column(db.String(255), nullable=True)
+    formal_file_path = db.Column(db.String(255), nullable=True)
 
     user = db.relationship('User', backref='tickets')

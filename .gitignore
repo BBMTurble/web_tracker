@@ -3,13 +3,20 @@ __pycache__/
 *.pyc
 venv/
 
-# Node
+# Node.js
 node_modules/
 build/
 
-# VS Code
+# React
+*.log
+*.env
+.env.local
+
+# IDE
 .vscode/
+.idea/
 
 # Общие
 .env
 .DS_Store
+Thumbs.db

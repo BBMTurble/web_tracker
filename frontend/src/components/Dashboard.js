@@ -134,8 +134,8 @@ function Dashboard() {
                 />
               </th>
               <th>ID</th>
-              <th>Клиент</th>
               <th>Описание</th>
+              <th>Клиент</th>
               <th>Приоритет</th>
               <th>Статус</th>
               <th>Дата</th>

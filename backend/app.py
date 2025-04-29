@@ -4,6 +4,7 @@ from database import db
 from routes import auth, tickets
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
+from flask import send_from_directory
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -18,6 +19,11 @@ app.register_blueprint(tickets.bp)
 @app.route('/')
 def index():
     return 'Сервер работает!'
+
+@app.route('/uploads/<path:filename>')
+def uploaded_file(filename):
+    return send_from_directory('uploads', filename)
+
 
 if __name__ == "__main__":
     with app.app_context():

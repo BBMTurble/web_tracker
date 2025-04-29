@@ -17,6 +17,11 @@ function CreateTicket() {
   const [formalFile, setFormalFile] = useState(null); // формализованная заявка Excel
   const [fileInputKey, setFileInputKey] = useState(Date.now());
 
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [emails, setEmails] = useState(["example@site.com"]);
+  const [newEmail, setNewEmail] = useState("");
+
+
 
   useEffect(() => {
     const now = new Date();
@@ -165,6 +170,112 @@ function CreateTicket() {
             accept=".xlsx"
             onChange={(e) => setFormalFile(e.target.files[0])}
           />
+        </div>
+        <div style={{ marginTop: "2rem" }}>
+          <h3>Дополнительные действия:</h3>
+
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "1rem",
+              marginTop: "1rem",
+            }}
+          >
+            <button type="button" onClick={() => alert("Поиск на складе...")}>
+              Поиск на складе
+            </button>
+            <button
+              type="button"
+              onClick={() => alert("Скачать результаты поиска на складе")}
+            >
+              Скачать (склад)
+            </button>
+
+            <button type="button" onClick={() => alert("Быстрый поиск...")}>
+              Быстрый поиск
+            </button>
+            <button
+              type="button"
+              onClick={() => alert("Скачать результаты быстрого поиска")}
+            >
+              Скачать (быстрый поиск)
+            </button>
+
+            <button
+              type="button"
+              onClick={() => alert("Поиск в интернет-магазинах...")}
+            >
+              Поиск в интернет-магазинах
+            </button>
+            <button
+              type="button"
+              onClick={() => alert("Скачать результаты интернет-магазинов")}
+            >
+              Скачать (интернет)
+            </button>
+
+            <button type="button" onClick={() => alert("Отправка заявки...")}>
+              Отправить заявку
+            </button>
+            <button type="button" onClick={() => setShowEmailModal(true)}>
+              Список почт
+            </button>
+
+            {showEmailModal && (
+  <div style={{
+    position: "fixed", top: 0, left: 0, width: "100%", height: "100%",
+    backgroundColor: "rgba(0,0,0,0.4)", display: "flex",
+    alignItems: "center", justifyContent: "center", zIndex: 1000
+  }}>
+    <div style={{
+      background: "white", padding: "1.5rem", borderRadius: "8px",
+      minWidth: "400px", maxHeight: "80%", overflowY: "auto"
+    }}>
+      <h3>Список почт</h3>
+
+      <ul>
+        {emails.map((email, idx) => (
+          <li key={idx} style={{ marginBottom: "0.5rem" }}>
+            {email}
+            <button
+              onClick={() => {
+                setEmails(emails.filter((_, i) => i !== idx));
+              }}
+              style={{ marginLeft: "1rem", color: "red" }}
+            >
+              Удалить
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <input
+        type="email"
+        value={newEmail}
+        onChange={(e) => setNewEmail(e.target.value)}
+        placeholder="Новая почта"
+        style={{ marginRight: "1rem" }}
+      />
+      <button
+        onClick={() => {
+          if (newEmail && !emails.includes(newEmail)) {
+            setEmails([...emails, newEmail]);
+            setNewEmail("");
+          }
+        }}
+      >
+        Добавить
+      </button>
+
+      <div style={{ marginTop: "1.5rem" }}>
+        <button onClick={() => setShowEmailModal(false)}>Закрыть</button>
+      </div>
+    </div>
+  </div>
+)}
+
+          </div>
         </div>
 
         <div style={{ marginTop: "1rem" }}>

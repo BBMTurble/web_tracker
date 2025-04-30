@@ -100,3 +100,42 @@ def get_ticket(ticket_id):
         "formal_file_path": ticket.formal_file_path
     }, 200
 
+@bp.route('/<int:ticket_id>', methods=['PUT'])
+@jwt_required()
+def update_ticket(ticket_id):
+    ticket = Ticket.query.get(ticket_id)
+    if not ticket:
+        return {"error": "Заявка не найдена"}, 404
+
+    client = request.form.get("client")
+    description = request.form.get("description")
+    priority = request.form.get("priority")
+    status = request.form.get("status")
+
+    if client: ticket.client = client
+    if description: ticket.description = description
+    if priority: ticket.priority = priority
+    if status: ticket.status = status
+
+    raw_file = request.files.get("raw_file")
+    formal_file = request.files.get("formal_file")
+
+    UPLOAD_FOLDER = "uploads"
+
+    if raw_file:
+        raw_filename = f"raw_updated_{raw_file.filename}"
+        raw_path = os.path.join(UPLOAD_FOLDER, raw_filename)
+        raw_file.save(raw_path)
+        ticket.raw_file_path = raw_path
+
+    if formal_file:
+        formal_filename = f"formal_updated_{formal_file.filename}"
+        formal_path = os.path.join(UPLOAD_FOLDER, formal_filename)
+        formal_file.save(formal_path)
+        ticket.formal_file_path = formal_path
+
+    db.session.commit()
+
+    return {"message": "Заявка обновлена"}, 200
+
+

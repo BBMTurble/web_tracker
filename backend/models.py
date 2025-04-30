@@ -18,6 +18,8 @@ class User(db.Model):
 class Ticket(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     client = db.Column(db.String(120), nullable=False)
+    equipment = db.Column(db.String(120), nullable=True)
+    win = db.Column(db.String(120), nullable=True)
     description = db.Column(db.Text, nullable=False)
     priority = db.Column(db.String(20), nullable=False)  # например: "низкий", "средний", "высокий"
     status = db.Column(db.String(20), default='В обработке')    # например: "новая", "в работе", "выполнена"

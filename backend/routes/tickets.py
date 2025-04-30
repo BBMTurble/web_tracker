@@ -18,6 +18,8 @@ def get_tickets():
         result.append({
             'id': t.id,
             'client': t.client,
+            'equipment': t.equipment,
+            'win': t.win,
             'description': t.description,
             'priority': t.priority,
             'status': t.status,
@@ -32,6 +34,8 @@ def get_tickets():
 @jwt_required()
 def create_ticket():
     client = request.form.get('client')
+    equipment = request.form.get("equipment")
+    win = request.form.get("win")
     description = request.form.get('description')
     priority = request.form.get('priority')
     status = request.form.get('status')
@@ -58,6 +62,8 @@ def create_ticket():
 
     new_ticket = Ticket(
         client=client,
+        equipment=equipment,
+        win=win,
         description=description,
         priority=priority,
         status=status,
@@ -91,6 +97,8 @@ def get_ticket(ticket_id):
     return {
         "id": ticket.id,
         "client": ticket.client,
+        "equipment": ticket.equipment,
+        "win": ticket.win,
         "description": ticket.description,
         "priority": ticket.priority,
         "status": ticket.status,
@@ -108,11 +116,15 @@ def update_ticket(ticket_id):
         return {"error": "Заявка не найдена"}, 404
 
     client = request.form.get("client")
+    equipment = request.form.get("equipment")
+    win = request.form.get("win")
     description = request.form.get("description")
     priority = request.form.get("priority")
     status = request.form.get("status")
 
     if client: ticket.client = client
+    if equipment: ticket.equipment = equipment
+    if win: ticket.win = win
     if description: ticket.description = description
     if priority: ticket.priority = priority
     if status: ticket.status = status

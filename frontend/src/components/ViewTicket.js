@@ -10,6 +10,8 @@ function ViewTicket() {
   const [error, setError] = useState("");
 
   const [client, setClient] = useState("");
+  const [equipment, setEquipment] = useState("");
+  const [win, setWin] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState("средний");
   const [status, setStatus] = useState("В обработке");
@@ -24,6 +26,8 @@ function ViewTicket() {
         const response = await API.get(`/tickets/${id}`);
         setTicket(response.data);
         setClient(response.data.client);
+        setEquipment(response.data.equipment);
+        setWin(response.data.win);
         setDescription(response.data.description);
         setPriority(response.data.priority);
         setStatus(response.data.status);
@@ -73,6 +77,18 @@ function ViewTicket() {
         <label>Клиент:</label>
         <br />
         <input value={client} onChange={(e) => setClient(e.target.value)} />
+      </div>
+
+      <div style={{ marginBottom: "1rem" }}>
+        <label>Название спецтехники:</label>
+        <br />
+        <input value={equipment} onChange={(e) => setEquipment(e.target.value)} />
+      </div>
+
+      <div style={{ marginBottom: "1rem" }}>
+        <label>WIN:</label>
+        <br />
+        <input value={win} onChange={(e) => setWin(e.target.value)} />
       </div>
 
       <div style={{ marginBottom: "1rem" }}>

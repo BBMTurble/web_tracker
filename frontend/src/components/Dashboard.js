@@ -134,7 +134,7 @@ function Dashboard() {
                 />
               </th>
               <th>ID</th>
-              <th>Описание</th>
+              <th>Название</th>
               <th>Клиент</th>
               <th>Приоритет</th>
               <th>Статус</th>
@@ -164,9 +164,12 @@ function Dashboard() {
                     />
                   </td>
                   <td>{ticket.id}</td>
-                  <td style={{ cursor: "pointer", color: "blue" }} onClick={() => navigate(`/ticket/${ticket.id}`)}>
-  {ticket.description}
-</td>
+                  <td
+                    style={{ cursor: "pointer", color: "blue" }}
+                    onClick={() => navigate(`/ticket/${ticket.id}`)}
+                  >
+                    {ticket.equipment}
+                  </td>
                   <td>{ticket.client}</td>
                   <td>{ticket.priority}</td>
                   <td>{ticket.status}</td>

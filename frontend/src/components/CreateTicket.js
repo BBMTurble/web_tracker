@@ -17,12 +17,6 @@ function CreateTicket() {
   const [formalFile, setFormalFile] = useState(null); // формализованная заявка Excel
   const [fileInputKey, setFileInputKey] = useState(Date.now());
 
-  const [showEmailModal, setShowEmailModal] = useState(false);
-  const [emails, setEmails] = useState(["example@site.com"]);
-  const [newEmail, setNewEmail] = useState("");
-
-
-
   useEffect(() => {
     const now = new Date();
     setDate(now.toLocaleDateString("ru-RU"));
@@ -30,10 +24,15 @@ function CreateTicket() {
 
   const handleCreate = async (redirectAfter = false) => {
     try {
-      const fullDescription = `${equipment} | WIN: ${win} | ${description}`;
+      if (!client || !equipment || !win || !description) {
+        alert("Пожалуйста, заполните все обязательные поля");
+        return;
+      }
       const formData = new FormData();
       formData.append("client", client);
-      formData.append("description", fullDescription);
+      formData.append("equipment", equipment);
+      formData.append("win", win);
+      formData.append("description", description);
       formData.append("priority", priority);
       formData.append("status", status);
 
@@ -74,10 +73,11 @@ function CreateTicket() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const fullDescription = `${equipment} | WIN: ${win} | ${description}`;
       await API.post("/tickets", {
         client,
-        description: fullDescription,
+        equipment,
+        win,
+        description,
         priority,
         status
       });
@@ -107,6 +107,8 @@ function CreateTicket() {
         <div>
           <label>Название спецтехники:</label>
           <input
+            type="text"
+            placeholder="Название спецтехники"
             value={equipment}
             onChange={(e) => setEquipment(e.target.value)}
             required
@@ -115,6 +117,8 @@ function CreateTicket() {
         <div>
           <label>WIN (VIN):</label>
           <input
+            type="text"
+            placeholder="WIN"
             value={win}
             onChange={(e) => setWin(e.target.value)}
             required
@@ -123,6 +127,7 @@ function CreateTicket() {
         <div>
           <label>Описание заявки:</label>
           <textarea
+            placeholder="Описание заявки"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             required
@@ -218,63 +223,9 @@ function CreateTicket() {
             <button type="button" onClick={() => alert("Отправка заявки...")}>
               Отправить заявку
             </button>
-            <button type="button" onClick={() => setShowEmailModal(true)}>
+            <button type="button" onClick={() => alert("Список почт")}>
               Список почт
             </button>
-
-            {showEmailModal && (
-  <div style={{
-    position: "fixed", top: 0, left: 0, width: "100%", height: "100%",
-    backgroundColor: "rgba(0,0,0,0.4)", display: "flex",
-    alignItems: "center", justifyContent: "center", zIndex: 1000
-  }}>
-    <div style={{
-      background: "white", padding: "1.5rem", borderRadius: "8px",
-      minWidth: "400px", maxHeight: "80%", overflowY: "auto"
-    }}>
-      <h3>Список почт</h3>
-
-      <ul>
-        {emails.map((email, idx) => (
-          <li key={idx} style={{ marginBottom: "0.5rem" }}>
-            {email}
-            <button
-              onClick={() => {
-                setEmails(emails.filter((_, i) => i !== idx));
-              }}
-              style={{ marginLeft: "1rem", color: "red" }}
-            >
-              Удалить
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      <input
-        type="email"
-        value={newEmail}
-        onChange={(e) => setNewEmail(e.target.value)}
-        placeholder="Новая почта"
-        style={{ marginRight: "1rem" }}
-      />
-      <button
-        onClick={() => {
-          if (newEmail && !emails.includes(newEmail)) {
-            setEmails([...emails, newEmail]);
-            setNewEmail("");
-          }
-        }}
-      >
-        Добавить
-      </button>
-
-      <div style={{ marginTop: "1.5rem" }}>
-        <button onClick={() => setShowEmailModal(false)}>Закрыть</button>
-      </div>
-    </div>
-  </div>
-)}
-
           </div>
         </div>
 

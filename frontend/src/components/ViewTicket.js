@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState, useRef } from "react";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
 import Layout from "./Layout";
 import API from "../api";
 
 function ViewTicket() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [isDirty, setIsDirty] = useState(false);
   const [ticket, setTicket] = useState(null);
   const [error, setError] = useState("");
 
@@ -19,6 +21,16 @@ function ViewTicket() {
   const [newRawFile, setNewRawFile] = useState(null);
   const [newFormalFile, setNewFormalFile] = useState(null);
 
+  const rawFileRef = useRef(null);
+  const formalFileRef = useRef(null);
+
+  const safeNavigate = (to) => {
+    if (isDirty) {
+      const confirmLeave = window.confirm("У вас есть несохранённые изменения. Покинуть страницу?");
+      if (!confirmLeave) return;
+    }
+    navigate(to);
+  }; 
 
   useEffect(() => {
     const fetchTicket = async () => {
@@ -39,10 +51,33 @@ function ViewTicket() {
     fetchTicket();
   }, [id]);
 
+  const handleBeforeUnload = (e) => {
+    if (isDirty) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  };  
+
+  useEffect(() => {
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [client, equipment, win, description, priority, status, newRawFile, newFormalFile]);
+  
+  const resetFiles = () => {
+    setNewRawFile(null);
+    setNewFormalFile(null);
+    if (rawFileRef.current) rawFileRef.current.value = "";
+    if (formalFileRef.current) formalFileRef.current.value = "";
+  };
+
   const handleSaveChanges = async () => {
     try {
       const formData = new FormData();
       formData.append("client", client);
+      formData.append("equipment", equipment);
+      formData.append("win", win);
       formData.append("description", description);
       formData.append("priority", priority);
       formData.append("status", status);
@@ -57,38 +92,63 @@ function ViewTicket() {
       });
   
       alert("Изменения сохранены!");
+      resetFiles();
       const updated = await API.get(`/tickets/${id}`);
       setTicket(updated.data);
+      setIsDirty(false);
     } catch (err) {
       console.error(err);
       alert("Ошибка при сохранении изменений");
     }
   };
+
+  const handleSaveAndExit = async () => {
+    await handleSaveChanges();
+    navigate("/dashboard");
+  }
   
 
   if (error) return <Layout><p style={{ color: "red" }}>{error}</p></Layout>;
   if (!ticket) return <Layout><p>Загрузка...</p></Layout>;
 
   return (
-    <Layout>
+    <Layout isDirty={isDirty}>
       <h2>Редактирование заявки №{ticket.id}</h2>
 
       <div style={{ marginBottom: "1rem" }}>
         <label>Клиент:</label>
         <br />
-        <input value={client} onChange={(e) => setClient(e.target.value)} />
+        <input
+          value={client}
+          onChange={(e) => {
+            setClient(e.target.value);
+            setIsDirty(true);
+          }}
+        />
       </div>
 
       <div style={{ marginBottom: "1rem" }}>
         <label>Название спецтехники:</label>
         <br />
-        <input value={equipment} onChange={(e) => setEquipment(e.target.value)} />
+        <input
+          value={equipment}
+          onChange={(e) => {
+            setEquipment(e.target.value);
+            setIsDirty(true);
+          }}
+        />
       </div>
 
       <div style={{ marginBottom: "1rem" }}>
         <label>WIN:</label>
         <br />
-        <input value={win} onChange={(e) => setWin(e.target.value)} />
+        <input
+          value={win}
+          onChange={(e) => {
+            setWin(e.target.value);
+            setIsDirty(true);
+          }}
+        />
       </div>
 
       <div style={{ marginBottom: "1rem" }}>
@@ -96,7 +156,10 @@ function ViewTicket() {
         <br />
         <textarea
           value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          onChange={(e) => {
+            setDescription(e.target.value);
+            setIsDirty(true);
+          }}
           rows="4"
           style={{ width: "100%" }}
         ></textarea>
@@ -105,7 +168,13 @@ function ViewTicket() {
       <div style={{ marginBottom: "1rem" }}>
         <label>Приоритет:</label>
         <br />
-        <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+        <select
+          value={priority}
+          onChange={(e) => {
+            setPriority(e.target.value);
+            setIsDirty(true);
+          }}
+        >
           <option value="низкий">Низкий</option>
           <option value="средний">Средний</option>
           <option value="высокий">Высокий</option>
@@ -115,7 +184,13 @@ function ViewTicket() {
       <div style={{ marginBottom: "1rem" }}>
         <label>Статус:</label>
         <br />
-        <select value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value);
+            setIsDirty(true);
+          }}
+        >
           <option value="В обработке">В обработке</option>
           <option value="Оформлено">Оформлено</option>
           <option value="В поиске">В поиске</option>
@@ -131,18 +206,38 @@ function ViewTicket() {
         <>
           <div style={{ marginTop: "1rem" }}>
             <h4>Необработанная заявка:</h4>
-            <iframe
+            <img
               src={`http://localhost:5000/${ticket.raw_file_path}`}
-              width="400"
-              height="300"
-              title="Raw File"
-            ></iframe>
+              alt="Необработанная заявка"
+              style={{
+                maxWidth: "300px",
+                cursor: "pointer",
+                border: "1px solid #ccc",
+              }}
+              onClick={() =>
+                window.open(
+                  `http://localhost:5000/${ticket.raw_file_path}`,
+                  "_blank"
+                )
+              }
+            />
+            <p style={{ fontSize: "0.9rem", color: "#666" }}>
+              *Нажмите на изображение, чтобы открыть в новом окне
+            </p>
           </div>
+
           <div>
             <label>Заменить файл:</label>
             <input
               type="file"
-              onChange={(e) => setNewRawFile(e.target.files[0])}
+              accept="image/*,application/pdf"
+              ref={rawFileRef}
+              onChange={(e) => {
+                if (e.target.files.length > 0) {
+                  setNewRawFile(e.target.files[0]);
+                  setIsDirty(true);
+                }
+              }}
             />
             {newRawFile && (
               <p style={{ color: "green" }}>Выбран файл: {newRawFile.name}</p>
@@ -155,18 +250,33 @@ function ViewTicket() {
         <>
           <div style={{ marginTop: "1rem" }}>
             <h4>Формализованная заявка:</h4>
-            <a
-              href={`http://localhost:5000/${ticket.formal_file_path}`}
-              download
+            <button
+              onClick={() => {
+                window.removeEventListener("beforeunload", handleBeforeUnload);
+                window.open(
+                  `http://localhost:5000/${ticket.formal_file_path}`,
+                  "_blank"
+                );
+                setTimeout(() => {
+                  window.addEventListener("beforeunload", handleBeforeUnload);
+                }, 1000);
+              }}
             >
-              Скачать файл
-            </a>
+              Скачать формализованную заявку
+            </button>
           </div>
           <div>
             <label>Заменить файл:</label>
             <input
               type="file"
-              onChange={(e) => setNewFormalFile(e.target.files[0])}
+              accept=".xlsx"
+              ref={formalFileRef}
+              onChange={(e) => {
+                if (e.target.files.length > 0) {
+                  setNewFormalFile(e.target.files[0]);
+                  setIsDirty(true);
+                }
+              }}
             />
             {newFormalFile && (
               <p style={{ color: "green" }}>
@@ -207,8 +317,14 @@ function ViewTicket() {
 
       <div style={{ marginTop: "2rem" }}>
         <button onClick={handleSaveChanges}>Сохранить изменения</button>
+        <button 
+          onClick={handleSaveAndExit}
+          style={{ marginLeft: "1rem" }}
+          >
+            Сохранить и выйти
+            </button>
         <button
-          onClick={() => navigate("/dashboard")}
+          onClick={() => safeNavigate("/dashboard")}
           style={{ marginLeft: "1rem" }}
         >
           Назад

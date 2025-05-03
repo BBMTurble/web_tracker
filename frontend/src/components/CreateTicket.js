@@ -22,6 +22,21 @@ function CreateTicket() {
     setDate(now.toLocaleDateString("ru-RU"));
   }, []);
 
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (client || equipment || win || description || rawFile || formalFile) {
+        e.preventDefault();
+        e.returnValue = ""; // стандартная строка для браузера
+      }
+    };
+  
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [client, equipment, win, description, rawFile, formalFile]);
+  
+
   const handleCreate = async (redirectAfter = false) => {
     try {
       if (!client || !equipment || !win || !description) {

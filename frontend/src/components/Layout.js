@@ -1,18 +1,34 @@
 import { useNavigate } from "react-router-dom";
-import "./Layout.css"; // стили, создадим позже
+import "./Layout.css";
 
-function Layout({ children }) {
+function Layout({ children, isDirty = false }) {
   const navigate = useNavigate();
 
   const handleLogout = () => {
     localStorage.removeItem("token");
-    navigate("/");
+    safeNavigate("/");
   };
+
+  // const onSafeNavigate = (path) => {
+  //   if (isDirty) {
+  //     const confirmLeave = window.confirm("У вас есть несохранённые изменения. Покинуть страницу?");
+  //     if (!confirmLeave) return;
+  //   }
+  //   navigate(path);
+  // };
+  
+  const safeNavigate = (to) => {
+    if (isDirty) {
+      const confirmLeave = window.confirm("У вас есть несохранённые изменения. Покинуть страницу?");
+      if (!confirmLeave) return;
+    }
+    navigate(to);
+  };  
 
   return (
     <div className="layout">
       <header className="layout-header">
-        <div className="logo" onClick={() => navigate("/dashboard")}>
+        <div className="logo" onClick={() => safeNavigate("/dashboard")}>
           🔧 <span style={{ fontWeight: "bold" }}>PartsTracker</span>
         </div>
         <div className="profile">
@@ -24,7 +40,7 @@ function Layout({ children }) {
       <div className="layout-main">
         <aside className="sidebar">
           <ul>
-            <li onClick={() => navigate("/dashboard")}>Заявки</li>
+            <li onClick={() => safeNavigate("/dashboard")}>Заявки</li>
             {/* сюда добавим позже другие пункты */}
           </ul>
         </aside>

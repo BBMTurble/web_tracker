@@ -1,5 +1,7 @@
 flask
 flask_sqlalchemy
 flask_cors
+flask_migrate
+openpyxl
 psycopg2-binary
 flask_jwt_extended

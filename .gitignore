@@ -20,3 +20,10 @@ build/
 .env
 .DS_Store
 Thumbs.db
+
+uploads/
+server.crt
+server.key
+*.log
+backend/config.py
+backend/uploads/

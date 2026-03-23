@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import API from "../api";
+import { API } from "../api";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -17,6 +17,8 @@ function Login() {
         password,
       });
       localStorage.setItem("token", response.data.access_token);
+      localStorage.setItem("role", response.data.role);
+      console.log("Ответ от сервера:", response.data);
       navigate("/dashboard");
     } catch (err) {
       console.error(err);
@@ -25,10 +27,37 @@ function Login() {
   };
 
   return (
-    <div style={{ padding: "2rem" }}>
-      <h2>Вход</h2>
-      <form onSubmit={handleLogin}>
-        <div>
+  <div className="layout">
+    <header className="layout-header">
+      <div className="logo">
+        📅 <span style={{ fontWeight: "bold" }}>PartsTracker</span>
+      </div>
+    </header>
+
+    <div
+      style={{
+        flex: 1,
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "#f0fdf4",
+        padding: "2rem",
+      }}
+    >
+      <form
+        onSubmit={handleLogin}
+        style={{
+          width: "100%",
+          maxWidth: "400px",
+          backgroundColor: "white",
+          padding: "2rem",
+          borderRadius: "12px",
+          boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+          border: "1px solid #c8e6c9",
+        }}
+      >
+        <h2 style={{ textAlign: "center", marginBottom: "1.5rem", color: "#2e7d32" }}>Вход</h2>
+        <div style={{ marginBottom: "1rem" }}>
           <label>Логин:</label>
           <input
             type="text"
@@ -37,7 +66,7 @@ function Login() {
             required
           />
         </div>
-        <div>
+        <div style={{ marginBottom: "1rem" }}>
           <label>Пароль:</label>
           <input
             type="password"
@@ -46,12 +75,17 @@ function Login() {
             required
           />
         </div>
-        <button type="submit">Войти</button>
-        {error && <p style={{ color: "red" }}>{error}</p>}
+        <button type="submit" style={{ width: "100%" }}>Войти</button>
+        {error && (
+          <p style={{ color: "red", marginTop: "1rem", textAlign: "center" }}>
+            {error}
+          </p>
+        )}
       </form>
-      <p> Нет аккаунта? <a href="/register"> Зарегистрироваться </a> </p>
     </div>
-  );
+  </div>
+);
+
 }
 
 export default Login;

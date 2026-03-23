@@ -1,36 +1,14 @@
-/* import logo from './logo.svg';
-import './App.css';
-
-function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
-}
-
-export default App;
-*/
-
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import Dashboard from "./components/Dashboard";
 import CreateTicket from "./components/CreateTicket";
 import ViewTicket from "./components/ViewTicket";
+import Profile from "./components/Profile";
+import Users from "./components/Users";
+import ArchivedTickets from "./components/ArchivedTickets";
+import Suppliers from "./components/Suppliers";
+import LogPage from "./components/LogPage";
 
 function App() {
   return (
@@ -41,6 +19,11 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/create" element={<CreateTicket />} />
         <Route path="/ticket/:id" element={<ViewTicket />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/users" element={<Users />} />
+        <Route path="/archive" element={<ArchivedTickets />} />
+        <Route path="/suppliers" element={<Suppliers />} />
+        <Route path="/logs" element={<LogPage />} />
       </Routes>
     </Router>
   );

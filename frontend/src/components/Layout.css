@@ -1,54 +1,322 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f0fdf4;
+  margin: 0;
+  padding: 0;
+  color: #333;
+}
+
+h2, h3, label {
+  color: #2e7d32;
+}
+
 .layout {
-    height: 100vh;
-    display: flex;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.layout-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #a5d6a7;
+  color: #1b5e20;
+  padding: 1rem;
+  font-size: 1.2rem;
+  font-weight: bold;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.layout-header .logo {
+  cursor: pointer;
+  font-size: 1.4rem;
+}
+
+.layout-header .profile {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.layout-main {
+  display: flex;
+  flex: 1;
+}
+
+.sidebar {
+  width: 220px;
+  background-color: #dcedc8;
+  padding: 1rem;
+  box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.sidebar li {
+  margin-bottom: 1rem;
+  cursor: pointer;
+  font-weight: 500;
+  color: #2e7d32;
+  transition: color 0.2s;
+}
+
+.sidebar li:hover {
+  color: #1b5e20;
+  text-decoration: underline;
+}
+
+.content {
+  flex: 1;
+  padding: 1rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+form, .user-info-modal, .filter-menu {
+  background-color: white;
+  border-radius: 12px;
+  padding: 1rem;
+  border: 1px solid #c8e6c9;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+input, select {
+  border-radius: 8px;
+  border: 1px solid #c8e6c9;
+  padding: 0.3rem;
+  margin-top: 0.2rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+textarea {
+  border-radius: 8px;
+  border: 1px solid #c8e6c9;
+  padding: 0.3rem;
+  margin-top: 0.2rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+button {
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  border: none;
+  background-color: #81c784;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  font-weight: bold;
+}
+
+button:hover {
+  background-color: #66bb6a;
+}
+
+.table-wrapper {
+  width: 100%;
+  max-width: 800px; /* Reduced from 1100px to make table narrower */
+  margin: 0 auto; /* Center the table wrapper */
+}
+
+table {
+  width: 100%;
+  max-width: 800px; /* Ensure table doesn't exceed wrapper width */
+  border-collapse: collapse;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 1rem;
+  background-color: #e8f5e9;
+}
+
+th, td {
+  padding: 0.8rem;
+  border: 1px solid #c8e6c9;
+  text-align: left;
+}
+
+th {
+  background-color: #d0f0d1;
+}
+
+/* Стили для строки поиска */
+.search-controls {
+  margin-bottom: 1rem;
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+/* Пагинация с селектором слева и кнопками справа */
+.pagination-controls {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.pagination-controls .items-per-page {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pagination-controls .pagination-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pagination-controls button {
+  background-color: #a5d6a7;
+  color: white;
+  border: none;
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: normal;
+}
+
+.pagination-controls button:hover {
+  background-color: #81c784;
+}
+
+.content div {
+  margin-bottom: 0.5rem;
+}
+
+.button-delete {
+  background-color: #e57373;
+  color: white;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+}
+
+.checkbox-label input {
+  margin: 0;
+  width: auto;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.form-grid div {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.form-grid textarea {
+  grid-column: span 2;
+  width: 100%;
+}
+
+.button-pair-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.button-pair-container button {
+  margin: 0;
+}
+
+/* Адаптивные медиа-запросы */
+@media (max-width: 768px) {
+  .layout-header {
+    flex-direction: column;
+    padding: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .layout-header .profile {
+    margin-top: 0.5rem;
+  }
+
+  .layout-main {
     flex-direction: column;
   }
-  
-  .layout-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #0a68b0;
-    color: white;
-    padding: 0.7rem 2rem;
-  }
-  
-  .layout-header .logo {
-    cursor: pointer;
-    font-size: 1.3rem;
-  }
-  
-  .layout-header .profile {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-  }
-  
-  .layout-main {
-    display: flex;
-    flex: 1;
-  }
-  
+
   .sidebar {
-    width: 200px;
-    background-color: #f3f3f3;
-    padding: 1rem;
+    width: 100%;
+    padding: 0.5rem;
   }
-  
-  .sidebar ul {
-    list-style: none;
-    padding: 0;
-  }
-  
-  .sidebar li {
-    margin-bottom: 0.5rem;
-    cursor: pointer;
-    font-weight: 500;
-  }
-  
+
   .content {
-    flex: 1;
-    padding: 2rem;
-    overflow-y: auto;
+    padding: 0.5rem;
   }
-  
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid textarea {
+    grid-column: span 1;
+  }
+
+  .table-wrapper, table {
+    max-width: 100%; /* Ensure table fits smaller screens */
+    font-size: 0.9rem;
+  }
+
+  th, td {
+    padding: 0.5rem;
+  }
+
+  .search-controls, .pagination-controls {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .pagination-controls .items-per-page,
+  .pagination-controls .pagination-buttons {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .layout-header .logo {
+    font-size: 1.2rem;
+  }
+
+  button {
+    padding: 0.3rem 0.8rem;
+    font-size: 0.9rem;
+  }
+
+  .form-grid div {
+    gap: 0.1rem;
+  }
+
+  input, select, textarea {
+    padding: 0.2rem;
+  }
+}
